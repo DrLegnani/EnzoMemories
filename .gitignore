@@ -1,0 +1,15 @@
+# Media & build artifacts (kept offline / Drive only)
+EnzoMemories/Resources/*.jpg
+EnzoMemories/Resources/*.jpeg
+EnzoMemories/Resources/*.mp4
+EnzoMemories/Resources/*.mov
+EnzoMemories/Resources/*.m4v
+EnzoMemories/Resources/*.gif
+EnzoMemories/Resources/*.mp3
+album_enzo_memorias/
+*.ipa
+*.apk
+*.pdf
+android/.gradle/
+android/app/build/
+android/build/

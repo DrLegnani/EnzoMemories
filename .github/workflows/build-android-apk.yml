@@ -1,0 +1,59 @@
+name: Build Android APK (Samsung S24 Ultra)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-android-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate release signing keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore /tmp/enzo_release.jks \
+            -storepass enzo2026 \
+            -keypass enzo2026 \
+            -alias enzo \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Enzo Memories, OU=Familia, O=Legnani, L=SP, ST=SP, C=BR"
+
+      - name: Build Signed Release APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: /tmp/enzo_release.jks
+          ANDROID_KEYSTORE_PASS: enzo2026
+          ANDROID_KEY_ALIAS: enzo
+          ANDROID_KEY_PASS: enzo2026
+        run: gradle assembleRelease --no-daemon
+
+      - name: Rename APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk EnzoMemories-S24Ultra.apk
+          ls -lh EnzoMemories-S24Ultra.apk
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EnzoMemories-Android-APK
+          path: EnzoMemories-S24Ultra.apk
+          retention-days: 14
